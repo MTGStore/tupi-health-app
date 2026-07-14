@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tupi's Health Journey 💜</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{--primary:#8B5CF6;--secondary:#EC4899;--accent:#F59E0B;--green:#10B981;--blue:#3B82F6;--red:#EF4444;--bg:#F5F3FF;--card:#fff;--text:#1F2937;--tl:#6B7280;--border:#E5E7EB;--shadow:0 4px 24px rgba(139,92,246,.10)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+#pin-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#667eea,#764ba2);padding:24px}
+.pin-logo{font-size:64px;margin-bottom:8px}.pin-title{color:#fff;font-size:26px;font-weight:700;margin-bottom:4px}
+.pin-subtitle{color:rgba(255,255,255,.8);font-size:14px;margin-bottom:40px}
+.pin-display{display:flex;gap:12px;margin-bottom:32px}
+.pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:transparent;transition:background .2s}
+.pin-dot.filled{background:#fff}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:240px}
+.pin-btn{background:rgba(255,255,255,.15);border:none;border-radius:16px;color:#fff;font-size:22px;font-weight:600;height:68px;cursor:pointer;transition:all .15s}
+.pin-btn:active{background:rgba(255,255,255,.35);transform:scale(.95)}
+.pin-error{color:#FCA5A5;font-size:14px;margin-top:16px;min-height:20px;text-align:center}
+.pin-hint{color:rgba(255,255,255,.6);font-size:12px;margin-top:24px;text-align:center}
+#app{display:none;flex-direction:column;min-height:100vh}
+.app-header{background:linear-gradient(135deg,#8B5CF6,#EC4899);padding:16px 20px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.header-left{display:flex;flex-direction:column}
+.header-greeting{color:rgba(255,255,255,.85);font-size:12px}
+.header-name{color:#fff;font-size:18px;font-weight:700}
+.header-right{display:flex;align-items:center;gap:10px}
+.viewer-badge{background:rgba(255,255,255,.2);color:#fff;font-size:11px;padding:4px 10px;border-radius:20px;font-weight:600}
+.logout-btn{background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:10px;padding:6px 12px;font-size:13px;cursor:pointer}
+.app-content{flex:1;padding:16px;padding-bottom:80px;overflow-y:auto}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:68px;background:#fff;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;padding:0 4px;box-shadow:0 -4px 20px rgba(0,0,0,.08);z-index:100}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;cursor:pointer;padding:8px 4px;border:none;background:none;color:var(--tl);font-size:10px;font-weight:500;transition:color .2s}
+.nav-btn .ni{font-size:22px}.nav-btn.active{color:var(--primary)}.nav-btn.active .ni{transform:translateY(-2px)}
+.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.card-title{font-size:14px;font-weight:700;color:var(--tl);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.stat-card{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
+.stat-icon{font-size:28px}.stat-value{font-size:24px;font-weight:800}.stat-label{font-size:12px;color:var(--tl);font-weight:500}.stat-sub{font-size:11px;color:var(--green);font-weight:600}
+.progress-bar-wrap{background:#F3F4F6;border-radius:99px;height:10px;overflow:hidden;margin-top:6px}
+.progress-bar-fill{height:100%;border-radius:99px;transition:width .5s ease}
+.phase-banner{background:linear-gradient(135deg,#FEF3C7,#FDE68A);border-radius:16px;padding:14px 16px;margin-bottom:14px;border-left:4px solid var(--accent);display:flex;gap:12px;align-items:flex-start}
+.phase-icon{font-size:28px}.phase-text h4{font-size:14px;font-weight:700;color:#92400E}.phase-text p{font-size:12px;color:#78350F;margin-top:3px;line-height:1.4}
+.weight-log-entry{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.weight-log-entry:last-child{border-bottom:none}
+.wl-date{font-size:13px;color:var(--tl)}.wl-weight{font-size:16px;font-weight:700;color:var(--primary)}
+.wl-change{font-size:12px;font-weight:600}.wl-change.down{color:var(--green)}.wl-change.up{color:var(--red)}
+.macro-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.macro-item{text-align:center;background:var(--card);border-radius:12px;padding:10px 6px;box-shadow:var(--shadow)}
+.macro-item .val{font-size:18px;font-weight:800}.macro-item .lbl{font-size:10px;color:var(--tl);font-weight:500}
+.macro-item.cal .val{color:var(--primary)}.macro-item.pro .val{color:var(--green)}.macro-item.carb .val{color:var(--accent)}
+.meal-section{margin-bottom:16px}
+.meal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.meal-title{font-size:16px;font-weight:700}.meal-cals{font-size:13px;color:var(--tl);font-weight:600}
+.add-food-btn{background:var(--primary);color:#fff;border:none;border-radius:12px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer}
+.food-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#F9FAFB;border-radius:12px;margin-bottom:6px}
+.food-icon{font-size:22px}.food-info{flex:1}.food-name{font-size:14px;font-weight:600}.food-macros{font-size:11px;color:var(--tl)}
+.food-cal{font-size:14px;font-weight:700;color:var(--primary);white-space:nowrap}
+.food-action-btn{background:none;border:none;font-size:16px;color:var(--tl);cursor:pointer;padding:4px;flex-shrink:0}
+.water-glasses{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.water-glass{width:44px;height:44px;border-radius:12px;font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;border:2px solid var(--border);background:#F9FAFB}
+.water-glass.filled{background:#DBEAFE;border-color:var(--blue)}.water-glass:active{transform:scale(.92)}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-sheet{background:#fff;border-radius:24px 24px 0 0;width:100%;max-height:92vh;overflow-y:auto;padding:20px 20px 40px}
+.modal-handle{width:40px;height:4px;background:#E5E7EB;border-radius:2px;margin:0 auto 16px}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:16px}
+.search-box{width:100%;padding:12px 16px;border:2px solid var(--border);border-radius:14px;font-size:15px;outline:none;margin-bottom:12px;transition:border-color .2s}
+.search-box:focus{border-color:var(--primary)}
+.search-results{display:flex;flex-direction:column;gap:8px}
+.sri{display:flex;align-items:center;gap:12px;padding:12px;background:#F9FAFB;border-radius:14px;cursor:pointer;transition:background .15s}
+.sri:active{background:#EDE9FE}.sri-icon{font-size:28px}.sri-info{flex:1}.sri-name{font-size:14px;font-weight:600}.sri-detail{font-size:12px;color:var(--tl)}.sri-cal{font-size:14px;font-weight:700;color:var(--primary)}
+.tab-btns{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px}
+.tab-btn{flex-shrink:0;padding:8px 12px;border:2px solid var(--border);border-radius:10px;background:#fff;font-size:12px;font-weight:600;cursor:pointer;color:var(--tl);transition:all .2s;white-space:nowrap}
+.tab-btn.active{border-color:var(--primary);background:var(--primary);color:#fff}
+.portion-input{width:80px;padding:8px 12px;border:2px solid var(--border);border-radius:10px;font-size:15px;text-align:center;outline:none}
+.confirm-btn{width:100%;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px}
+.cancel-btn{width:100%;background:#F3F4F6;color:var(--text);border:none;border-radius:14px;padding:12px;font-size:15px;cursor:pointer;margin-top:8px}
+.input-field{width:100%;padding:12px 14px;border:2px solid var(--border);border-radius:12px;font-size:15px;outline:none;transition:border-color .2s;background:#fff}
+.input-field:focus{border-color:var(--primary)}
+.input-label{font-size:12px;color:var(--tl);font-weight:600;margin-bottom:4px;margin-top:10px}
+.submit-btn{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border:none;border-radius:14px;padding:13px 20px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+select.input-field{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236B7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px;padding-right:36px}
+.macro-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.machine-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.machine-card{background:var(--card);border-radius:16px;padding:14px;box-shadow:var(--shadow);cursor:pointer;transition:all .2s;border:2px solid transparent;text-align:center}
+.machine-card:active{transform:scale(.97)}
+.machine-icon{font-size:32px;margin-bottom:6px}.machine-name{font-size:13px;font-weight:700}.machine-type{font-size:11px;color:var(--tl)}
+.exercise-log-item{display:flex;align-items:center;gap:12px;padding:12px;background:#F9FAFB;border-radius:14px;margin-bottom:8px}
+.eli-icon{font-size:28px}.eli-info{flex:1}.eli-name{font-size:14px;font-weight:700}.eli-detail{font-size:12px;color:var(--tl)}.eli-cal{font-size:14px;font-weight:700;color:var(--green)}
+.coach-chat{display:flex;flex-direction:column;height:400px}
+.chat-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:#F9FAFB;border-radius:14px;margin-bottom:10px}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5}
+.msg.coach{background:#EDE9FE;color:var(--text);border-bottom-left-radius:4px;align-self:flex-start}
+.msg.coach strong{color:var(--primary);font-size:12px;display:block;margin-bottom:3px}
+.msg.user{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.chat-input-row{display:flex;gap:8px}
+.chat-input{flex:1;padding:12px 14px;border:2px solid var(--border);border-radius:14px;font-size:14px;outline:none}
+.chat-input:focus{border-color:var(--primary)}
+.chat-send{background:var(--primary);color:#fff;border:none;border-radius:14px;padding:12px 16px;font-size:20px;cursor:pointer}
+.quick-questions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.qq-btn{background:#EDE9FE;border:none;border-radius:20px;padding:6px 12px;font-size:12px;color:var(--primary);font-weight:600;cursor:pointer}
+.typing-indicator{display:flex;gap:4px;padding:10px 14px;background:#EDE9FE;border-radius:16px;align-self:flex-start}
+.typing-dot{width:8px;height:8px;border-radius:50%;background:var(--primary);animation:typing .8s infinite}
+.typing-dot:nth-child(2){animation-delay:.15s}.typing-dot:nth-child(3){animation-delay:.3s}
+@keyframes typing{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.profile-stat{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.profile-stat:last-child{border-bottom:none}.ps-label{font-size:14px;color:var(--tl)}.ps-value{font-size:14px;font-weight:700}
+.sheets-setup{background:#F0FDF4;border-radius:14px;padding:14px;border:1px solid #BBF7D0;margin-bottom:12px}
+.sheets-setup h4{font-size:14px;font-weight:700;color:#166534;margin-bottom:6px}.sheets-setup p{font-size:12px;color:#15803D;line-height:1.5}
+.sheets-input{width:100%;padding:10px 14px;border:2px solid #BBF7D0;border-radius:10px;font-size:13px;outline:none;background:#fff;margin-top:8px}
+.sheets-btn{background:#16A34A;color:#fff;border:none;border-radius:10px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;margin-top:8px;width:100%}
+.milestone-bar{display:flex;gap:6px;margin-top:8px}
+.milestone{flex:1;text-align:center;padding:6px 4px;border-radius:8px;background:#F3F4F6}
+.milestone.reached{background:#D1FAE5}.milestone span{display:block;font-size:11px;font-weight:700;color:var(--tl)}
+.milestone.reached span{color:var(--green)}.milestone small{font-size:9px;color:var(--tl)}
+.empty-state{text-align:center;padding:32px 16px;color:var(--tl)}.empty-icon{font-size:48px;margin-bottom:10px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.tab-content{animation:fadeIn .25s ease}
+.barcode-row{display:flex;gap:8px;margin-top:10px}
+.barcode-input{flex:1;padding:12px 14px;border:2px solid var(--border);border-radius:12px;font-size:15px;outline:none}
+.barcode-input:focus{border-color:var(--primary)}
+</style>
+</head>
+<body>
+<div id="pin-screen">
+  <div class="pin-logo">💜</div>
+  <div class="pin-title">Tupi's Health Journey</div>
+  <div class="pin-subtitle">Enter your PIN to continue</div>
+  <div class="pin-display">
+    <div class="pin-dot" id="d0"></div><div class="pin-dot" id="d1"></div>
+    <div class="pin-dot" id="d2"></div><div class="pin-dot" id="d3"></div>
+  </div>
+  <div class="pin-pad">
+    <button class="pin-btn" onclick="pp('1')">1</button><button class="pin-btn" onclick="pp('2')">2</button><button class="pin-btn" onclick="pp('3')">3</button>
+    <button class="pin-btn" onclick="pp('4')">4</button><button class="pin-btn" onclick="pp('5')">5</button><button class="pin-btn" onclick="pp('6')">6</button>
+    <button class="pin-btn" onclick="pp('7')">7</button><button class="pin-btn" onclick="pp('8')">8</button><button class="pin-btn" onclick="pp('9')">9</button>
+    <button class="pin-btn"></button><button class="pin-btn" onclick="pp('0')">0</button><button class="pin-btn" onclick="pd()">⌫</button>
+  </div>
+  <div class="pin-error" id="pin-error"></div>
+  <div class="pin-hint">Tupi: 2410 &nbsp;|&nbsp; Harry viewer: 9091</div>
+</div>
+<div id="app">
+  <div class="app-header">
+    <div class="header-left">
+      <div class="header-greeting" id="hg">Good morning,</div>
+      <div class="header-name" id="hn">Tupi 💜</div>
+    </div>
+    <div class="header-right">
+      <div class="viewer-badge" id="vb" style="display:none">👁 Viewer</div>
+      <div id="sd" style="font-size:18px;cursor:pointer" onclick="manualSync()" title="Tap to sync">⚪</div>
+      <button class="logout-btn" onclick="logout()">🔒</button>
+    </div>
+  </div>
+  <div class="app-content" id="ac"></div>
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="nav-dashboard" onclick="switchTab('dashboard')"><span class="ni">🏠</span>Home</button>
+    <button class="nav-btn" id="nav-food" onclick="switchTab('food')"><span class="ni">🍽️</span>Food</button>
+    <button class="nav-btn" id="nav-water" onclick="switchTab('water')"><span class="ni">💧</span>Water</button>
+    <button class="nav-btn" id="nav-exercise" onclick="switchTab('exercise')"><span class="ni">💪</span>Exercise</button>
+    <button class="nav-btn" id="nav-more" onclick="switchTab('more')"><span class="ni">☰</span>More</button>
+  </div>
+</div>
+<!-- FOOD MODAL -->
+<div class="modal-overlay" id="food-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="fmt">Add Food</div>
+    <div class="tab-btns">
+      <button class="tab-btn active" id="ftab-search" onclick="sft('search')">🔍 Search</button>
+      <button class="tab-btn" id="ftab-manual" onclick="sft('manual')">✏️ Manual</button>
+      <button class="tab-btn" id="ftab-saved" onclick="sft('saved')">⭐ My Foods</button>
+      <button class="tab-btn" id="ftab-barcode" onclick="sft('barcode')">📷 Barcode</button>
+    </div>
+    <div id="food-search-tab">
+      <input class="search-box" id="fsi" type="text" placeholder="Search (dal, paneer, roti, banana...)" oninput="searchFood(this.value)">
+      <div class="search-results" id="sr"></div>
+    </div>
+    <div id="food-manual-tab" style="display:none">
+      <div class="input-label">Food Name *</div>
+      <input class="input-field" id="mn" type="text" placeholder="e.g. Homemade Dal">
+      <div class="input-label">Emoji (optional)</div>
+      <input class="input-field" id="me" type="text" placeholder="🍽️" maxlength="2" style="width:80px">
+      <div class="input-label">Serving Size *</div>
+      <div style="display:flex;gap:8px">
+        <input class="input-field" id="ma" type="number" placeholder="100" style="flex:1" oninput="calcM()">
+        <select class="input-field" id="mu" style="flex:1" onchange="calcM()">
+          <option value="g">g (grams)</option><option value="ml">ml</option><option value="piece">piece</option>
+          <option value="serving">serving</option><option value="cup">cup</option><option value="tbsp">tbsp</option><option value="oz">oz</option>
+        </select>
+      </div>
+      <div class="input-label">Nutrition values</div>
+      <div class="macro-grid">
+        <div><div class="input-label" style="margin-top:0">🔥 Calories</div><input class="input-field" id="mc" type="number" placeholder="0" oninput="calcM()"></div>
+        <div><div class="input-label" style="margin-top:0">💪 Protein (g)</div><input class="input-field" id="mp" type="number" placeholder="0" step="0.1" oninput="calcM()"></div>
+        <div><div class="input-label" style="margin-top:0">🌾 Carbs (g)</div><input class="input-field" id="mca" type="number" placeholder="0" step="0.1" oninput="calcM()"></div>
+        <div><div class="input-label" style="margin-top:0">🧈 Fat (g)</div><input class="input-field" id="mf" type="number" placeholder="0" step="0.1" oninput="calcM()"></div>
+      </div>
+      <div id="mc-out" style="font-size:13px;color:var(--tl);margin-top:8px;min-height:18px"></div>
+      <div class="input-label">Meal</div>
+      <select class="input-field" id="mm" style="margin-bottom:4px">
+        <option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option><option>Protein Shake</option>
+      </select>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tl);margin-top:8px;cursor:pointer">
+        <input type="checkbox" id="msave" checked style="width:16px;height:16px"> Save to My Foods
+      </label>
+      <button class="confirm-btn" onclick="addManual()">Add to Log ✓</button>
+      <button class="cancel-btn" onclick="closeFoodModal()">Cancel</button>
+    </div>
+    <div id="food-saved-tab" style="display:none"><div id="sfl"></div></div>
+    <div id="food-barcode-tab" style="display:none">
+      <div style="background:#EDE9FE;border-radius:14px;padding:16px;margin-bottom:12px">
+        <p style="font-size:14px;font-weight:700;color:var(--primary);margin-bottom:8px">Enter Barcode Number</p>
+        <p style="font-size:12px;color:var(--tl);margin-bottom:10px">Type the barcode number from the product. You can find it under the barcode lines on the packaging.</p>
+        <div class="barcode-row">
+          <input class="barcode-input" id="bci" type="text" inputmode="numeric" placeholder="e.g. 028000783972" onkeypress="if(event.key==='Enter')lookupBC()">
+          <button class="submit-btn" onclick="lookupBC()">Search</button>
+        </div>
+      </div>
+      <div style="margin-bottom:10px">
+        <button class="confirm-btn" style="font-size:14px;padding:10px;margin-top:0" onclick="startCam()">📷 Use Camera</button>
+        <div id="cam-wrap" style="display:none;margin-top:10px">
+          <video id="cam-vid" style="width:100%;border-radius:14px;background:#000" autoplay playsinline></video>
+          <button class="cancel-btn" onclick="stopCam()">Stop Camera</button>
+        </div>
+      </div>
+      <div id="bc-result"></div>
+    </div>
+    <button class="cancel-btn" onclick="closeFoodModal()">Cancel</button>
+  </div>
+</div>
+<!-- PORTION MODAL -->
+<div class="modal-overlay" id="portion-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="ptitle">Add to Log</div>
+    <div id="pinfo" style="background:#F9FAFB;border-radius:14px;padding:14px;margin-bottom:14px"></div>
+    <div class="input-label">Portion Size</div>
+    <div style="display:flex;align-items:center;gap:8px;margin:4px 0 8px">
+      <input class="portion-input" type="number" id="pamt" value="100" min="1" oninput="updP()">
+      <span id="punit" style="font-size:14px;color:var(--tl)">g</span>
+    </div>
+    <div id="pcalc" style="font-size:14px;color:var(--tl);margin-bottom:8px"></div>
+    <div class="input-label">Meal</div>
+    <select class="input-field" id="pmeal" style="margin-bottom:12px">
+      <option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option><option>Protein Shake</option>
+    </select>
+    <button class="confirm-btn" id="pcbtn" onclick="confirmFood()">Add to Log ✓</button>
+    <button class="cancel-btn" onclick="closePortionModal()">Back</button>
+  </div>
+</div>
+<!-- WEIGHT MODAL -->
+<div class="modal-overlay" id="weight-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Log Weight</div>
+    <div class="input-label">Weight (kg)</div>
+    <input class="input-field" type="number" id="wi" step="0.1" placeholder="e.g. 91.5" style="margin-bottom:8px">
+    <div class="input-label">Date</div>
+    <input class="input-field" type="date" id="wd" style="margin-bottom:8px">
+    <div class="input-label">Note (optional)</div>
+    <input class="input-field" type="text" id="wn" placeholder="e.g. Morning after walk" style="margin-bottom:14px">
+    <button class="confirm-btn" onclick="saveWeight()">Save ✓</button>
+    <button class="cancel-btn" onclick="closeM('weight-modal')">Cancel</button>
+  </div>
+</div>
+<!-- EXERCISE MODAL -->
+<div class="modal-overlay" id="exercise-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="exmt">Log Exercise</div>
+    <div id="exmc"></div>
+    <button class="confirm-btn" onclick="confirmEx()">Log ✓</button>
+    <button class="cancel-btn" onclick="closeM('exercise-modal')">Cancel</button>
+  </div>
+</div>
+<script>
+const UP='2410',VP='9091';
+const SD=new Date('2026-06-29');
+const SW=100,GW=65,HC=163.6;
+let pin='',viewer=false,tab='dashboard',selFood=null,selEx=null,editId=null;
+
+const FOODS=[
+  {id:'paneer',name:'Paneer',emoji:'🧀',cal:265,protein:18.3,carbs:1.2,fat:20.8,unit:'g'},
+  {id:'dal_tadka',name:'Dal Tadka',emoji:'🍲',cal:120,protein:7,carbs:18,fat:3,unit:'g'},
+  {id:'chana_dal',name:'Chana Dal',emoji:'🍵',cal:130,protein:8,carbs:20,fat:2,unit:'g'},
+  {id:'moong_dal',name:'Moong Dal',emoji:'🍵',cal:105,protein:7,carbs:18,fat:1,unit:'g'},
+  {id:'masoor_dal',name:'Masoor Dal',emoji:'🍲',cal:116,protein:9,carbs:20,fat:1,unit:'g'},
+  {id:'palak_paneer',name:'Palak Paneer',emoji:'🥬',cal:180,protein:10,carbs:8,fat:12,unit:'g'},
+  {id:'egg',name:'Boiled Egg',emoji:'🥚',cal:78,protein:6,carbs:0.6,fat:5,unit:'piece'},
+  {id:'chicken',name:'Chicken Curry',emoji:'🍗',cal:165,protein:25,carbs:5,fat:6,unit:'g'},
+  {id:'fish',name:'Fish Curry',emoji:'🐟',cal:145,protein:22,carbs:4,fat:5,unit:'g'},
+  {id:'dhokla',name:'Dhokla',emoji:'🟡',cal:160,protein:5,carbs:30,fat:3,unit:'g'},
+  {id:'thepla',name:'Thepla',emoji:'🫓',cal:190,protein:5,carbs:28,fat:7,unit:'piece'},
+  {id:'khichdi',name:'Dal Khichdi',emoji:'🍛',cal:130,protein:5,carbs:23,fat:3,unit:'g'},
+  {id:'handvo',name:'Handvo',emoji:'🫓',cal:220,protein:7,carbs:32,fat:8,unit:'g'},
+  {id:'undhiyu',name:'Undhiyu',emoji:'🥘',cal:165,protein:5,carbs:20,fat:8,unit:'g'},
+  {id:'kadhi',name:'Gujarati Kadhi',emoji:'🍵',cal:80,protein:3,carbs:10,fat:3,unit:'g'},
+  {id:'muthia',name:'Muthia',emoji:'🥙',cal:170,protein:5,carbs:28,fat:5,unit:'g'},
+  {id:'roti',name:'Roti / Chapati',emoji:'🫓',cal:71,protein:2.5,carbs:15,fat:1,unit:'piece'},
+  {id:'rice',name:'Rice (cooked)',emoji:'🍚',cal:130,protein:2.7,carbs:28,fat:0.3,unit:'g'},
+  {id:'idli',name:'Idli',emoji:'⬜',cal:39,protein:1.5,carbs:8,fat:0.2,unit:'piece'},
+  {id:'dosa',name:'Plain Dosa',emoji:'🫓',cal:133,protein:3,carbs:25,fat:3,unit:'piece'},
+  {id:'dal_soup',name:'Dal Soup (thin)',emoji:'🍵',cal:60,protein:4,carbs:9,fat:1,unit:'ml'},
+  {id:'veg_soup',name:'Clear Veg Soup',emoji:'🥣',cal:35,protein:1,carbs:7,fat:0.5,unit:'ml'},
+  {id:'shake',name:'Protein Shake',emoji:'🥤',cal:120,protein:25,carbs:4,fat:2,unit:'serving'},
+  {id:'greek_y',name:'Greek Yogurt',emoji:'🥛',cal:59,protein:10,carbs:3.6,fat:0.4,unit:'g'},
+  {id:'dahi',name:'Dahi / Curd',emoji:'🥛',cal:62,protein:3.5,carbs:4.7,fat:3.3,unit:'g'},
+  {id:'chana',name:'Roasted Chana',emoji:'🟤',cal:364,protein:22,carbs:58,fat:6,unit:'g'},
+  {id:'almonds',name:'Almonds',emoji:'🌰',cal:579,protein:21,carbs:22,fat:50,unit:'g'},
+  {id:'banana',name:'Banana',emoji:'🍌',cal:89,protein:1.1,carbs:23,fat:0.3,unit:'piece'},
+  {id:'apple',name:'Apple',emoji:'🍎',cal:52,protein:0.3,carbs:14,fat:0.2,unit:'piece'},
+  {id:'oats',name:'Oatmeal (cooked)',emoji:'🥣',cal:68,protein:2.4,carbs:12,fat:1.4,unit:'g'},
+  {id:'avocado',name:'Avocado',emoji:'🥑',cal:160,protein:2,carbs:9,fat:15,unit:'g'},
+  {id:'cottage',name:'Cottage Cheese (low fat)',emoji:'🧀',cal:85,protein:12,carbs:3,fat:2.5,unit:'g'},
+  {id:'tuna',name:'Canned Tuna',emoji:'🐟',cal:116,protein:26,carbs:0,fat:1,unit:'g'},
+];
+
+const PFM=[
+  {id:'treadmill',name:'Treadmill',emoji:'🏃',type:'Cardio',cpm:8,fields:['duration_min','speed_mph','incline']},
+  {id:'elliptical',name:'Elliptical',emoji:'🔄',type:'Cardio',cpm:6,fields:['duration_min','resistance']},
+  {id:'bike',name:'Stationary Bike',emoji:'🚴',type:'Cardio',cpm:5,fields:['duration_min','resistance']},
+  {id:'stairmaster',name:'StairMaster',emoji:'🪜',type:'Cardio',cpm:9,fields:['duration_min','level']},
+  {id:'rowing',name:'Rowing Machine',emoji:'🚣',type:'Cardio',cpm:7,fields:['duration_min','resistance']},
+  {id:'leg_press',name:'Leg Press',emoji:'🦵',type:'Strength',cpm:4,fields:['sets','reps','weight_lbs']},
+  {id:'chest',name:'Chest Press',emoji:'💪',type:'Strength',cpm:3,fields:['sets','reps','weight_lbs']},
+  {id:'lat',name:'Lat Pulldown',emoji:'⬇️',type:'Strength',cpm:3,fields:['sets','reps','weight_lbs']},
+  {id:'shoulder',name:'Shoulder Press',emoji:'🏋️',type:'Strength',cpm:3,fields:['sets','reps','weight_lbs']},
+  {id:'cable',name:'Cable Row',emoji:'🔗',type:'Strength',cpm:3,fields:['sets','reps','weight_lbs']},
+  {id:'hip',name:'Hip Abductor',emoji:'🦵',type:'Strength',cpm:2,fields:['sets','reps','weight_lbs']},
+  {id:'ab',name:'Ab Crunch',emoji:'🎯',type:'Strength',cpm:3,fields:['sets','reps','weight_lbs']},
+  {id:'walk',name:'Walking',emoji:'🚶',type:'Cardio',cpm:4,fields:['duration_min','steps']},
+  {id:'yoga',name:'Yoga/Stretch',emoji:'🧘',type:'Flex',cpm:2.5,fields:['duration_min']},
+];
+
+function ld(){return JSON.parse(localStorage.getItem('tupi_h')||JSON.stringify({weightLog:[{date:'2026-06-29',weight:100,note:'Surgery day'},{date:'2026-07-14',weight:92,note:'15 days post-surgery'}],foodLog:{},waterLog:{},exerciseLog:{},myFoods:[],settings:{dailyCalGoal:600,dailyProteinGoal:60,dailyWaterGoal:8,sheetsUrl:''}}));}
+function sd(d){localStorage.setItem('tupi_h',JSON.stringify(d));}
+function td(){return new Date().toISOString().slice(0,10);}
+function pod(){return Math.floor((new Date()-SD)/86400000);}
+function getPhase(d){
+  if(d<=7)return{name:'Phase 1: Clear Liquids',icon:'💧',desc:'Water, clear broth only. Sip slowly — max 30ml at a time.',cal:[200,400]};
+  if(d<=21)return{name:'Phase 2: Full Liquids',icon:'🥤',desc:'Protein shakes, smooth dal water, plain dahi. 60g protein/day.',cal:[400,600]};
+  if(d<=42)return{name:'Phase 3: Pureed Foods',icon:'🥣',desc:'Pureed dal, blended khichdi, smooth paneer. Protein first.',cal:[500,700]};
+  if(d<=90)return{name:'Phase 4: Soft Foods',icon:'🍲',desc:'Soft paneer, well-cooked dal, soft eggs. Chew thoroughly.',cal:[600,800]};
+  return{name:'Phase 5: Regular Foods',icon:'🍽️',desc:'Small portions (½ cup). Protein first. Avoid high sugar.',cal:[800,1200]};
+}
+function bmiLabel(b){return b<18.5?'Underweight':b<25?'Normal':b<30?'Overweight':'Obese';}
+function fd(s){return new Date(s+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+function setSd(s){const e=document.getElementById('sd');if(e)e.textContent={syncing:'🔄',ok:'🟢',error:'🔴',off:'⚪'}[s]||'⚪';}
+
+// PIN
+function pp(n){if(pin.length>=4)return;pin+=n;updDots();if(pin.length===4)checkPin();}
+function pd(){pin=pin.slice(0,-1);updDots();document.getElementById('pin-error').textContent='';}
+function updDots(){for(let i=0;i<4;i++)document.getElementById('d'+i).classList.toggle('filled',i<pin.length);}
+function checkPin(){setTimeout(()=>{if(pin===UP){viewer=false;loginOk();}else if(pin===VP){viewer=true;loginOk();}else{document.getElementById('pin-error').textContent='❌ Wrong PIN';pin='';updDots();}},200);}
+function loginOk(){
+  document.getElementById('pin-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  document.getElementById('vb').style.display=viewer?'block':'none';
+  document.getElementById('hn').textContent=viewer?'Harry 👀':'Tupi 💜';
+  const h=new Date().getHours();
+  document.getElementById('hg').textContent=h<12?'Good morning,':h<17?'Good afternoon,':'Good evening,';
+  switchTab('dashboard');pin='';loadFromSheets();
+}
+function logout(){pin='';updDots();document.getElementById('pin-error').textContent='';document.getElementById('pin-screen').style.display='flex';document.getElementById('app').style.display='none';}
+
+// TABS
+function switchTab(t){
+  tab=t;document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const n=document.getElementById('nav-'+t);if(n)n.classList.add('active');renderTab(t);
+}
+function renderTab(t){
+  const el=document.getElementById('ac');el.innerHTML='';
+  if(t==='dashboard')rDash(el);else if(t==='food')rFood(el);else if(t==='water')rWater(el);
+  else if(t==='exercise')rExercise(el);else if(t==='more')rMore(el);
+}
+
+// DASHBOARD
+function rDash(el){
+  const data=ld(),d=pod(),phase=getPhase(d);
+  const wts=data.weightLog.sort((a,b)=>a.date.localeCompare(b.date));
+  const cw=wts.length?wts[wts.length-1].weight:SW;
+  const lost=SW-cw,toG=cw-GW,pct=Math.min(100,Math.round((lost/(SW-GW))*100));
+  const tf=data.foodLog[td()]||[];
+  const tcal=tf.reduce((s,f)=>s+f.calories,0),tpro=tf.reduce((s,f)=>s+f.protein,0);
+  const bmi=(cw/((HC/100)**2)).toFixed(1);
+  el.innerHTML=`
+  <div class="phase-banner"><div class="phase-icon">${phase.icon}</div><div class="phase-text"><h4>${phase.name} — Day ${d} Post-Op</h4><p>${phase.desc}</p></div></div>
+  <div class="stats-grid">
+    <div class="stat-card" onclick="openM('weight-modal')" style="cursor:pointer"><div class="stat-icon">⚖️</div><div class="stat-value">${cw}<small style="font-size:14px"> kg</small></div><div class="stat-label">Current Weight</div><div class="stat-sub">-${lost.toFixed(1)} kg lost 🎉</div></div>
+    <div class="stat-card"><div class="stat-icon">🎯</div><div class="stat-value">${GW}<small style="font-size:14px"> kg</small></div><div class="stat-label">Goal Weight</div><div class="stat-sub">${toG.toFixed(1)} kg to go</div></div>
+    <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-value">${tcal}</div><div class="stat-label">Calories Today</div><div class="stat-sub">Goal: ${phase.cal[0]}–${phase.cal[1]}</div></div>
+    <div class="stat-card"><div class="stat-icon">💪</div><div class="stat-value">${tpro.toFixed(0)}<small style="font-size:14px">g</small></div><div class="stat-label">Protein Today</div><div class="stat-sub">Goal: 60g+</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Weight Loss Progress</div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:13px;color:var(--tl)">Start: 100kg</span><span style="font-size:15px;font-weight:800;color:var(--primary)">${pct}%</span><span style="font-size:13px;color:var(--tl)">Goal: 65kg</span></div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--primary),var(--secondary))"></div></div>
+    <div class="milestone-bar" style="margin-top:10px">${[95,90,85,80,75,70,65].map(w=>`<div class="milestone ${cw<=w?'reached':''}"><span>${cw<=w?'✓':w}</span><small>kg</small></div>`).join('')}</div>
+    <canvas id="wc" height="160" style="margin-top:14px"></canvas>
+    <button class="confirm-btn" style="margin-top:12px;font-size:14px;padding:10px" onclick="openM('weight-modal')">+ Log Weight</button>
+  </div>
+  <div class="card"><div class="card-title">Recent Weights</div>
+    ${wts.slice(-5).reverse().map((w,i,a)=>{const p=a[i+1],c=p?(w.weight-p.weight).toFixed(1):null;return`<div class="weight-log-entry"><div><div class="wl-date">${fd(w.date)}</div>${w.note?`<div style="font-size:11px;color:var(--tl)">${w.note}</div>`:''}</div><div style="display:flex;align-items:center;gap:8px">${c!==null?`<span class="wl-change ${c<0?'down':'up'}">${c>0?'+':''}${c}kg</span>`:''}<div class="wl-weight">${w.weight}kg</div></div></div>`;}).join('')}
+  </div>
+  <div class="card"><div class="card-title">Body Stats</div>
+    <div class="profile-stat"><span class="ps-label">BMI</span><span class="ps-value">${bmi} <small style="color:var(--tl);font-size:12px">${bmiLabel(bmi)}</small></span></div>
+    <div class="profile-stat"><span class="ps-label">Days Post-Surgery</span><span class="ps-value">${d} days 💜</span></div>
+    <div class="profile-stat"><span class="ps-label">Total Lost</span><span class="ps-value" style="color:var(--green)">−${lost.toFixed(1)} kg 🎉</span></div>
+  </div>`;
+  setTimeout(()=>{const ctx=document.getElementById('wc');if(!ctx)return;const ws=wts.slice(-10);new Chart(ctx,{type:'line',data:{labels:ws.map(w=>w.date.slice(5)),datasets:[{label:'Weight',data:ws.map(w=>w.weight),borderColor:'#8B5CF6',backgroundColor:'rgba(139,92,246,.1)',borderWidth:2.5,pointBackgroundColor:'#8B5CF6',pointRadius:5,fill:true,tension:.4},{label:'Goal',data:ws.map(()=>GW),borderColor:'#10B981',borderDash:[5,5],borderWidth:1.5,pointRadius:0,fill:false}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{min:60,max:105,grid:{color:'#F3F4F6'},ticks:{font:{size:11}}},x:{grid:{display:false},ticks:{font:{size:10}}}}}});},100);
+}
+
+function openM(id){if(id==='weight-modal')document.getElementById('wd').value=td();document.getElementById(id).classList.add('open');}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+function saveWeight(){
+  const w=parseFloat(document.getElementById('wi').value),d=document.getElementById('wd').value,n=document.getElementById('wn').value;
+  if(!w||!d)return alert('Enter weight and date.');
+  const data=ld();data.weightLog=data.weightLog.filter(e=>e.date!==d);data.weightLog.push({date:d,weight:w,note:n});
+  sd(data);closeM('weight-modal');document.getElementById('wi').value='';document.getElementById('wn').value='';
+  switchTab('dashboard');syncS('weight',{date:d,weight:w,note:n});
+}
+
+// FOOD
+function mealE(m){return{Breakfast:'🌅',Lunch:'☀️',Dinner:'🌙',Snack:'🍎','Protein Shake':'🥤'}[m]||'🍽️';}
+function getTip(d){const tips=['Eat protein FIRST at every meal.','Stop drinking 30 min before meals, wait 30 min after.','Chew each bite 20–30 times.','Take bariatric vitamins daily.','No carbonated drinks.','Signs of dumping: sweating/nausea after sweet food.','Aim 60g protein minimum per day.','If full — stop eating immediately.'];return tips[d%tips.length];}
+
+function rFood(el){
+  const data=ld(),t=td(),tf=data.foodLog[t]||[];
+  const phase=getPhase(pod());
+  const tcal=tf.reduce((s,f)=>s+f.calories,0),tpro=tf.reduce((s,f)=>s+f.protein,0),tcarb=tf.reduce((s,f)=>s+f.carbs,0);
+  const meals=['Breakfast','Lunch','Dinner','Snack','Protein Shake'];
+  el.innerHTML=`
+  <div class="macro-summary">
+    <div class="macro-item cal"><div class="val">${tcal}</div><div class="lbl">🔥 Calories</div><div style="font-size:9px;color:var(--tl)">${phase.cal[0]}–${phase.cal[1]} goal</div></div>
+    <div class="macro-item pro"><div class="val">${tpro.toFixed(0)}g</div><div class="lbl">💪 Protein</div></div>
+    <div class="macro-item carb"><div class="val">${tcarb.toFixed(0)}g</div><div class="lbl">🌾 Carbs</div></div>
+  </div>
+  ${meals.map(meal=>{
+    const mf=tf.filter(f=>f.meal===meal),mc=mf.reduce((s,f)=>s+f.calories,0);
+    return`<div class="meal-section">
+      <div class="meal-header">
+        <div><div class="meal-title">${mealE(meal)} ${meal}</div>${mc>0?`<div class="meal-cals">${mc} cal</div>`:''}</div>
+        ${!viewer?`<button class="add-food-btn" onclick="openFM('${meal}')">+ Add</button>`:''}
+      </div>
+      ${mf.length===0?`<div style="font-size:13px;color:var(--tl);padding:6px 0">Nothing logged yet</div>`:''}
+      ${mf.map(f=>`
+        <div class="food-item">
+          <div class="food-icon">${f.emoji||'🍽️'}</div>
+          <div class="food-info">
+            <div class="food-name">${f.name}</div>
+            <div class="food-macros">${f.amount}${f.unit} · P:${f.protein}g · C:${f.carbs}g · F:${f.fat}g</div>
+          </div>
+          <div class="food-cal">${f.calories} cal</div>
+          ${!viewer?`<button class="food-action-btn" onclick="editFood('${t}','${f.id}')" title="Edit">✏️</button><button class="food-action-btn" onclick="delFood('${t}','${f.id}')" title="Delete">🗑️</button>`:''}
+        </div>`).join('')}
+    </div>`;}).join('')}
+  <div class="card" style="margin-top:8px"><div class="card-title">💡 Bariatric Tip</div><p style="font-size:13px;line-height:1.6;color:var(--tl)">${getTip(pod())}</p></div>`;
+}
+
+function openFM(meal){if(viewer)return;window._meal=meal;document.getElementById('fmt').textContent='Add to '+meal;document.getElementById('food-modal').classList.add('open');document.getElementById('fsi').value='';document.getElementById('sr').innerHTML='';sft('search');searchFood('');}
+function closeFoodModal(){document.getElementById('food-modal').classList.remove('open');stopCam();editId=null;}
+function sft(t){['search','manual','saved','barcode'].forEach(x=>{document.getElementById('food-'+x+'-tab').style.display=x===t?'block':'none';document.getElementById('ftab-'+x).classList.toggle('active',x===t);});if(t==='saved')rSaved();if(t!=='barcode')stopCam();}
+
+function searchFood(q){
+  q=q.toLowerCase().trim();const data=ld();
+  const my=(data.myFoods||[]).filter(f=>!q||f.name.toLowerCase().includes(q)).map(f=>({...f,_s:true}));
+  const db=FOODS.filter(f=>!q||f.name.toLowerCase().includes(q));
+  const all=[...my,...db].slice(0,20);
+  document.getElementById('sr').innerHTML=all.length===0?'<div class="empty-state"><div class="empty-icon">🔍</div><p>Not found. Try Manual Entry tab.</p></div>':all.map(f=>`<div class="sri" onclick='selF(${JSON.stringify(f).replace(/'/g,"&#39;")})'><div class="sri-icon">${f.emoji||'🍽️'}</div><div class="sri-info"><div class="sri-name">${f.name}${f._s?' ⭐':''}</div><div class="sri-detail">P:${f.protein}g C:${f.carbs}g F:${f.fat}g per ${f.unit}</div></div><div class="sri-cal">${f.cal} cal</div></div>`).join('');
+}
+
+function selF(food){
+  selFood=food;
+  document.getElementById('food-modal').classList.remove('open');
+  document.getElementById('ptitle').textContent=editId?'Edit Entry':'Add to Log';
+  document.getElementById('pcbtn').textContent=editId?'Save Changes ✓':'Add to Log ✓';
+  document.getElementById('pinfo').innerHTML=`<div style="display:flex;align-items:center;gap:12px"><div style="font-size:36px">${food.emoji||'🍽️'}</div><div><div style="font-weight:700;font-size:16px">${food.name}</div><div style="font-size:12px;color:var(--tl)">${food.cal} cal per ${food.unit} · P:${food.protein}g C:${food.carbs}g F:${food.fat}g</div></div></div>`;
+  document.getElementById('punit').textContent=food.unit;
+  const def=food.unit==='piece'||food.unit==='serving'?1:food.unit==='ml'?150:100;
+  document.getElementById('pamt').value=def;document.getElementById('pmeal').value=window._meal||'Snack';
+  updP();document.getElementById('portion-modal').classList.add('open');
+}
+function updP(){if(!selFood)return;const a=parseFloat(document.getElementById('pamt').value)||0;const f=selFood.unit==='piece'||selFood.unit==='serving'?a:a/100;document.getElementById('pcalc').innerHTML=`<strong>${Math.round(selFood.cal*f)} cal</strong> · ${(selFood.protein*f).toFixed(1)}g protein · ${(selFood.carbs*f).toFixed(1)}g carbs · ${(selFood.fat*f).toFixed(1)}g fat`;}
+function confirmFood(){
+  if(!selFood)return;
+  const a=parseFloat(document.getElementById('pamt').value)||1;
+  const meal=document.getElementById('pmeal').value;
+  const f=selFood.unit==='piece'||selFood.unit==='serving'?a:a/100;
+  const entry={id:editId||Date.now().toString(),name:selFood.name,emoji:selFood.emoji||'🍽️',amount:a,unit:selFood.unit,meal,calories:Math.round(selFood.cal*f),protein:parseFloat((selFood.protein*f).toFixed(1)),carbs:parseFloat((selFood.carbs*f).toFixed(1)),fat:parseFloat((selFood.fat*f).toFixed(1)),loggedAt:new Date().toISOString()};
+  const data=ld();if(!data.foodLog[td()])data.foodLog[td()]=[];
+  if(editId){data.foodLog[td()]=data.foodLog[td()].map(x=>x.id===editId?entry:x);}
+  else{data.foodLog[td()].push(entry);if(!(data.myFoods||[]).find(x=>x.name===selFood.name))data.myFoods=[...(data.myFoods||[]),{...selFood}];}
+  sd(data);closePortionModal();editId=null;switchTab('food');syncS('food',entry);
+}
+function closePortionModal(){document.getElementById('portion-modal').classList.remove('open');if(!editId)document.getElementById('food-modal').classList.add('open');selFood=null;}
+
+function editFood(dk,fid){
+  const data=ld();const entry=(data.foodLog[dk]||[]).find(f=>f.id===fid);if(!entry)return;
+  editId=fid;
+  const isPiece=entry.unit==='piece'||entry.unit==='serving';
+  const perUnit=isPiece?entry.calories/entry.amount:entry.calories/(entry.amount/100);
+  const food={id:entry.id,name:entry.name,emoji:entry.emoji,cal:perUnit,protein:isPiece?entry.protein/entry.amount:entry.protein/(entry.amount/100),carbs:isPiece?entry.carbs/entry.amount:entry.carbs/(entry.amount/100),fat:isPiece?entry.fat/entry.amount:entry.fat/(entry.amount/100),unit:entry.unit};
+  window._meal=entry.meal;selFood=food;
+  document.getElementById('ptitle').textContent='Edit Entry';document.getElementById('pcbtn').textContent='Save Changes ✓';
+  document.getElementById('pinfo').innerHTML=`<div style="display:flex;align-items:center;gap:12px"><div style="font-size:36px">${entry.emoji||'🍽️'}</div><div><div style="font-weight:700;font-size:16px">${entry.name}</div></div></div>`;
+  document.getElementById('punit').textContent=entry.unit;document.getElementById('pamt').value=entry.amount;document.getElementById('pmeal').value=entry.meal;updP();
+  document.getElementById('portion-modal').classList.add('open');
+}
+function delFood(dk,fid){if(!confirm('Remove this entry?'))return;const data=ld();if(data.foodLog[dk])data.foodLog[dk]=data.foodLog[dk].filter(f=>f.id!==fid);sd(data);switchTab('food');}
+
+function rSaved(){const data=ld(),mf=data.myFoods||[];const el=document.getElementById('sfl');if(!mf.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">⭐</div><p>Foods you log will appear here.</p></div>';return;}el.innerHTML=mf.map(f=>`<div class="sri" onclick='selF(${JSON.stringify(f).replace(/'/g,"&#39;")})'><div class="sri-icon">${f.emoji||'🍽️'}</div><div class="sri-info"><div class="sri-name">${f.name}</div><div class="sri-detail">P:${f.protein}g C:${f.carbs}g per ${f.unit}</div></div><div class="sri-cal">${f.cal} cal</div></div>`).join('');}
+
+// MANUAL
+function calcM(){const cal=parseFloat(document.getElementById('mc').value)||0,pro=parseFloat(document.getElementById('mp').value)||0,carb=parseFloat(document.getElementById('mca').value)||0,fat=parseFloat(document.getElementById('mf').value)||0,amt=parseFloat(document.getElementById('ma').value)||0;document.getElementById('mc-out').textContent=amt>0?`Total: ${cal} cal · ${pro}g protein · ${carb}g carbs · ${fat}g fat`:'';}
+function addManual(){
+  const name=document.getElementById('mn').value.trim();if(!name)return alert('Enter a food name.');
+  const cal=parseFloat(document.getElementById('mc').value)||0;
+  const pro=parseFloat(document.getElementById('mp').value)||0;
+  const carb=parseFloat(document.getElementById('mca').value)||0;
+  const fat=parseFloat(document.getElementById('mf').value)||0;
+  const amt=parseFloat(document.getElementById('ma').value)||1;
+  const unit=document.getElementById('mu').value;
+  const emoji=document.getElementById('me').value||'🍽️';
+  const meal=document.getElementById('mm').value;
+  const save=document.getElementById('msave').checked;
+  const entry={id:Date.now().toString(),name,emoji,amount:amt,unit,meal,calories:cal,protein:pro,carbs:carb,fat:fat,loggedAt:new Date().toISOString()};
+  const data=ld();if(!data.foodLog[td()])data.foodLog[td()]=[];data.foodLog[td()].push(entry);
+  if(save&&!(data.myFoods||[]).find(x=>x.name===name))data.myFoods=[...(data.myFoods||[]),{id:'c'+Date.now(),name,emoji,cal,protein:pro,carbs:carb,fat:fat,unit}];
+  sd(data);closeFoodModal();switchTab('food');syncS('food',entry);
+  ['mn','me','ma','mc','mp','mca','mf'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+}
+
+// BARCODE
+async function lookupBC(){
+  const code=document.getElementById('bci').value.trim();if(!code)return alert('Enter a barcode number.');
+  const el=document.getElementById('bc-result');
+  el.innerHTML='<div style="text-align:center;padding:16px;font-size:14px;color:var(--tl)">🔍 Searching product database...</div>';
+  try{
+    const r=await fetch('https://world.openfoodfacts.org/api/v0/product/'+code+'.json');
+    const j=await r.json();
+    if(j.status===1&&j.product){
+      const p=j.product,n=p.nutriments||{};
+      const cal100=parseFloat(n['energy-kcal_100g']||0)||Math.round((parseFloat(n.energy_100g)||0)/4.184);
+      const food={id:'bc'+code,name:p.product_name||p.product_name_en||'Product #'+code,emoji:'📦',cal:cal100,protein:parseFloat((n.proteins_100g||0).toFixed(1)),carbs:parseFloat((n.carbohydrates_100g||0).toFixed(1)),fat:parseFloat((n.fat_100g||0).toFixed(1)),unit:'g'};
+      el.innerHTML=`<div style="background:#F0FDF4;border-radius:14px;padding:14px"><div style="font-weight:700;font-size:15px;margin-bottom:6px">📦 ${food.name}</div><div style="font-size:13px;color:var(--tl);margin-bottom:10px">Per 100g: ${food.cal} cal · P:${food.protein}g · C:${food.carbs}g · F:${food.fat}g</div><button class="confirm-btn" style="margin-top:0;font-size:14px;padding:10px" onclick='selF(${JSON.stringify(food).replace(/'/g,"&#39;")})'>Add to Log ✓</button></div>`;
+    }else{el.innerHTML=`<div style="background:#FEF2F2;border-radius:12px;padding:14px;font-size:13px;color:var(--red)">❌ No product found for barcode: <strong>${code}</strong><br><br><span style="color:var(--tl)">Try the Manual Entry tab to add it yourself.</span></div>`;}
+  }catch(e){el.innerHTML=`<div style="background:#FEF2F2;border-radius:12px;padding:14px;font-size:13px;color:var(--red)">⚠️ Network error. Check internet and try again.</div>`;}
+}
+function startCam(){navigator.mediaDevices&&navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(s=>{window._cs=s;document.getElementById('cam-wrap').style.display='block';document.getElementById('cam-vid').srcObject=s;}).catch(()=>alert('Camera denied. Use the barcode number field above.'));}
+function stopCam(){if(window._cs){window._cs.getTracks().forEach(t=>t.stop());window._cs=null;}const w=document.getElementById('cam-wrap');if(w)w.style.display='none';}
+
+// WATER
+function rWater(el){
+  const data=ld(),t=td(),gl=data.waterLog[t]||[];
+  const goal=data.settings.dailyWaterGoal||8,filled=gl.length;
+  const last7=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.toISOString().slice(0,10);last7.push({date:k.slice(5),count:(data.waterLog[k]||[]).length});}
+  el.innerHTML=`
+  <div class="card" style="text-align:center">
+    <div class="card-title">Today's Water</div>
+    <div style="font-size:64px;margin:8px 0">💧</div>
+    <div style="font-size:42px;font-weight:800;color:var(--blue)">${filled}<span style="font-size:18px;color:var(--tl)">/${goal}</span></div>
+    <div style="font-size:14px;color:var(--tl);margin-bottom:4px">glasses · ${filled*8} oz · ${filled*237} ml</div>
+    <div class="progress-bar-wrap" style="margin:12px 0"><div class="progress-bar-fill" style="width:${Math.min(100,(filled/goal)*100)}%;background:linear-gradient(90deg,#60A5FA,#3B82F6)"></div></div>
+    <div class="water-glasses">${Array.from({length:goal},(_,i)=>`<div class="water-glass ${i<filled?'filled':''}" onclick="togW(${i})">${i<filled?'💧':'🫙'}</div>`).join('')}</div>
+    <div style="font-size:12px;color:var(--tl);margin-top:6px">Tap a glass to toggle</div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="confirm-btn" style="flex:1;padding:10px;font-size:14px" onclick="addW()">+ Glass</button>
+      <button class="cancel-btn" style="flex:1;padding:10px;font-size:14px" onclick="clrW()">Reset</button>
+    </div>
+  </div>
+  <div class="card"><div class="card-title">7-Day History</div><canvas id="wch" height="140"></canvas></div>
+  <div class="card"><div class="card-title">💡 Post-Bariatric Hydration Rules</div>
+    <ul style="font-size:13px;color:var(--tl);line-height:2.2;list-style:none">
+      <li>✅ Sip slowly — no gulping, no straws</li><li>✅ Stop 30 min before meals</li>
+      <li>✅ Wait 30 min after meals</li><li>❌ No carbonated drinks</li><li>❌ No alcohol</li>
+    </ul>
+  </div>`;
+  setTimeout(()=>{const ctx=document.getElementById('wch');if(!ctx)return;new Chart(ctx,{type:'bar',data:{labels:last7.map(d=>d.date),datasets:[{label:'Glasses',data:last7.map(d=>d.count),backgroundColor:last7.map(d=>d.count>=goal?'#3B82F6':'#BFDBFE'),borderRadius:8}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{max:goal+2,grid:{color:'#F3F4F6'},ticks:{stepSize:2,font:{size:11}}},x:{grid:{display:false},ticks:{font:{size:10}}}}}});},100);
+}
+function togW(i){if(viewer)return;const data=ld(),t=td();if(!data.waterLog[t])data.waterLog[t]=[];const f=data.waterLog[t].length;if(i<f)data.waterLog[t]=data.waterLog[t].slice(0,i);else{while(data.waterLog[t].length<=i)data.waterLog[t].push({time:new Date().toISOString()});}sd(data);switchTab('water');}
+function addW(){if(viewer)return;const data=ld(),t=td();if(!data.waterLog[t])data.waterLog[t]=[];data.waterLog[t].push({time:new Date().toISOString()});sd(data);switchTab('water');}
+function clrW(){if(viewer)return;if(!confirm('Reset today water?'))return;const data=ld();data.waterLog[td()]=[];sd(data);switchTab('water');}
+
+// EXERCISE
+function rExercise(el){
+  const data=ld(),t=td(),te=data.exerciseLog[t]||[];
+  const tcal=te.reduce((s,e)=>s+(e.caloriesBurned||0),0),tmin=te.reduce((s,e)=>s+(e.duration||0),0);
+  const cardio=PFM.filter(m=>m.type==='Cardio'),strength=PFM.filter(m=>m.type!=='Cardio');
+  const days=pod();
+  el.innerHTML=`
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-value">${tcal}</div><div class="stat-label">Calories Burned</div></div>
+    <div class="stat-card"><div class="stat-icon">⏱️</div><div class="stat-value">${tmin}</div><div class="stat-label">Minutes Active</div></div>
+  </div>
+  ${te.length>0?`<div class="card"><div class="card-title">Today's Workout</div>${te.map(e=>`<div class="exercise-log-item"><div class="eli-icon">${e.emoji||'💪'}</div><div class="eli-info"><div class="eli-name">${e.name}</div><div class="eli-detail">${fmtE(e)}</div></div><div class="eli-cal">-${e.caloriesBurned||0} cal</div>${!viewer?`<button class="food-action-btn" onclick="delEx('${t}','${e.id}')">🗑️</button>`:''}</div>`).join('')}</div>`:''}
+  <div class="card"><div class="card-title">🏃 Cardio — Planet Fitness</div>
+    <div class="machine-grid">${cardio.map(m=>`<div class="machine-card" onclick="openEx('${m.id}')"><div class="machine-icon">${m.emoji}</div><div class="machine-name">${m.name}</div><div class="machine-type">~${m.cpm} cal/min</div></div>`).join('')}</div>
+  </div>
+  <div class="card"><div class="card-title">💪 Strength & Other</div>
+    <div class="machine-grid">${strength.map(m=>`<div class="machine-card" onclick="openEx('${m.id}')"><div class="machine-icon">${m.emoji}</div><div class="machine-name">${m.name}</div><div class="machine-type">${m.type}</div></div>`).join('')}</div>
+  </div>
+  <div class="card">
+    <div class="card-title">🤖 AI Fitness Coach — Coach Aria</div>
+    <p style="font-size:13px;color:var(--tl);margin-bottom:10px">Ask anything about exercise, recovery, or bariatric fitness.</p>
+    <div class="quick-questions">
+      ${['What should I do at ${days} days post-op?','Best exercises for weight loss?','When can I lift weights?','My knees hurt during cardio?','How to avoid loose skin?','How much should I exercise?','I feel tired after workout?','Planet Fitness tips?'].map(q=>`<button class="qq-btn" onclick="askCoach(this.textContent)">${q}</button>`).join('')}
+    </div>
+    <div class="coach-chat">
+      <div class="chat-messages" id="chat-msgs">
+        <div class="msg coach"><strong>💜 Coach Aria</strong>Hi Tupi! I am your personal fitness coach. I am here to guide you through your post-bariatric fitness journey. What would you like to know?</div>
+      </div>
+      <div class="chat-input-row">
+        <input class="chat-input" id="chat-in" type="text" placeholder="Ask your coach anything..." onkeypress="if(event.key==='Enter')sendChat()">
+        <button class="chat-send" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+  </div>`;
+}
+function fmtE(e){const p=[];if(e.duration)p.push(e.duration+' min');if(e.sets&&e.reps)p.push(e.sets+'×'+e.reps);if(e.weight_lbs)p.push(e.weight_lbs+' lbs');if(e.speed_mph)p.push(e.speed_mph+' mph');if(e.steps)p.push(e.steps+' steps');return p.join(' · ');}
+function openEx(id){if(viewer)return alert('Viewer mode.');const m=PFM.find(x=>x.id===id);if(!m)return;selEx=m;document.getElementById('exmt').textContent=m.emoji+' '+m.name;const labels={duration_min:'Duration (min)',speed_mph:'Speed (mph)',incline:'Incline (%)',resistance:'Resistance Level',level:'Level',sets:'Sets',reps:'Reps per Set',weight_lbs:'Weight (lbs)',steps:'Steps'};const defs={duration_min:30,speed_mph:3.0,incline:0,resistance:5,level:5,sets:3,reps:12,weight_lbs:0,steps:0};document.getElementById('exmc').innerHTML=m.fields.map(f=>`<div class="input-label" style="margin-top:10px">${labels[f]||f}</div><input class="input-field" id="ex_${f}" type="number" value="${defs[f]||''}" step="${f==='speed_mph'?0.1:1}">`).join('');document.getElementById('exercise-modal').classList.add('open');}
+function confirmEx(){if(!selEx)return;const m=selEx;const entry={id:Date.now().toString(),machineId:m.id,name:m.name,emoji:m.emoji,type:m.type};m.fields.forEach(f=>{entry[f]=parseFloat(document.getElementById('ex_'+f)?.value)||0;});entry.duration=entry.duration_min||(entry.sets?entry.sets*2:0);entry.caloriesBurned=Math.round(entry.duration*m.cpm);const data=ld(),t=td();if(!data.exerciseLog[t])data.exerciseLog[t]=[];data.exerciseLog[t].push(entry);sd(data);closeM('exercise-modal');switchTab('exercise');syncS('exercise',entry);}
+function delEx(dk,id){if(!confirm('Delete this exercise?'))return;const data=ld();if(data.exerciseLog[dk])data.exerciseLog[dk]=data.exerciseLog[dk].filter(e=>e.id!==id);sd(data);switchTab('exercise');}
+
+// AI COACH
+const KB={
+  'post.op|recovery|surgery|16|15|14|days|stage':`At ${pod()} days post-op, keep it very gentle. Walking 10–15 minutes daily is perfect right now. No jumping, no heavy lifting for at least 6 weeks. Your body is healing from major surgery. Soreness is okay — sharp pain means stop. If dizzy or lightheaded, sit down immediately and sip water.`,
+  'cardio|treadmill|elliptical|aerobic':`For post-bariatric cardio, walking is your #1 tool. Start 10 min → build to 30 min over 4–6 weeks. Elliptical is joint-friendly. Treadmill at 2.5–3.0 mph with slight incline burns more with less impact. Aim for 150 min total per week once cleared by your doctor.`,
+  'best exercise|weight loss|burn fat|lose weight':`Exercise after bariatric surgery is mostly about preserving muscle (not just burning calories — that is the diet). Walking, elliptical, and strength machines are best. 3–4 days cardio + 2 days light strength training is ideal once fully healed.`,
+  'lift|weights|strength|muscle|resistance':`Wait 6 weeks post-op before resistance training. Once cleared, start very light — machines are safer than free weights. Focus on leg press, lat pulldown, cable row. High reps (15–20) with light weight to start. Never hold your breath — exhale on effort.`,
+  'knee|joint|pain|hurt|sore':`Joint pain during cardio? Switch to elliptical or stationary bike — zero impact on knees. Pool walking if accessible is amazing. Check your shoe support. Warm up 5 min before cardio. Never push through sharp pain.`,
+  'loose skin|saggy|skin':`Best defenses against loose skin: (1) Strength train — muscle fills skin. (2) Lose weight steadily — which you are doing. (3) Stay hydrated — 64oz daily. (4) 60–80g protein per day minimum. Some loose skin is normal and you will still feel incredible.`,
+  'how much|how long|how often|frequency|minutes':`Start: 10–15 min walks, 3–4 times per week. Add 5 min each week. By 3 months: 30 min cardio 5 days/week + 2 strength sessions. Listen to your body — early post-op energy is low due to calorie restriction.`,
+  'tired|fatigue|exhausted|energy|weak':`Fatigue is very normal post-bariatric surgery. Your body is healing and running on low calories. Prioritize 7–8 hours sleep. Do not force intense workouts when exhausted — a 10 min walk beats nothing. Make sure you are hitting protein goals (60g+) as low protein worsens fatigue.`,
+  'dizzy|lightheaded|nausea|sick|faint':`Dizziness during exercise = stop immediately. Sit down. Sip water slowly. Eat a small protein snack. This is usually low blood sugar, dehydration, or doing too much too soon. Very common early post-op. Tell your doctor if it happens repeatedly.`,
+  'planet fitness|gym|machine|greenville|woodruff':`Planet Fitness Woodruff Rd is perfect for you! Best machines right now: (1) Treadmill — walking pace. (2) Elliptical — easy on joints. (3) Stationary bike. Later after 6 weeks: leg press, lat pulldown, cable row. Ask staff for a free orientation — they are usually very helpful.`,
+  'walk|walking|steps':`Walking is your best friend right now! Even 10 min after meals adds up fast. Aim for 5,000 steps first → build to 8,000–10,000 over weeks. The Planet Fitness treadmill in a cool environment is perfect for consistent walking regardless of weather.`,
+  'protein|shake|food|eat|nutrition|diet':`Protein is your #1 priority. Hit 60–80g daily minimum. Best sources: Greek yogurt, eggs, paneer, dahi, chicken, fish, protein shakes. Eat protein FIRST at every meal before any carbs — this ensures you get it in even when your small stomach fills quickly.`,
+  'motivat|hard|difficult|give up|struggle|sad|depress':`This journey is genuinely hard and you are doing something most people never have the courage to do. Surgery, recovery, tracking every day — that is real strength. Every single step and every gram of protein counts. Bad days are part of this — they do not erase your progress. You are building a new life. 💜`,
+};
+function askCoach(q){document.getElementById('chat-in').value=q;sendChat();}
+function sendChat(){
+  const inp=document.getElementById('chat-in');const q=inp.value.trim();if(!q)return;inp.value='';
+  const msgs=document.getElementById('chat-msgs');
+  msgs.innerHTML+=`<div class="msg user">${q}</div>`;
+  const tid='t'+Date.now();
+  msgs.innerHTML+=`<div id="${tid}" class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{
+    const resp=getResp(q);const te=document.getElementById(tid);if(te)te.remove();
+    msgs.innerHTML+=`<div class="msg coach"><strong>💜 Coach Aria</strong>${resp}</div>`;msgs.scrollTop=msgs.scrollHeight;
+  },700+Math.random()*500);
+}
+function getResp(q){
+  const ql=q.toLowerCase();
+  for(const[k,r]of Object.entries(KB)){if(k.split('|').some(p=>ql.includes(p)))return r;}
+  const def=[`At ${pod()} days post-surgery, the most important things are: gentle movement every day, protein first at meals, and staying hydrated. What specific area can I help you with?`,`Every body responds differently post-bariatric surgery. General rule: if it hurts (not just burns), stop. Listen to your body. You are doing amazing — tracking and being here is already a win. 💜`,`Great question! For your recovery stage, I would recommend starting gentle and building gradually. Can you tell me more specifically what you want help with — cardio, strength, pain, or something else?`];
+  return def[Math.floor(Math.random()*def.length)];
+}
+
+// MORE
+function rMore(el){
+  const data=ld();
+  el.innerHTML=`
+  <div class="card"><div class="card-title">👤 Profile — Tupi Desai</div>
+    <div class="profile-stat"><span class="ps-label">Age</span><span class="ps-value">39</span></div>
+    <div class="profile-stat"><span class="ps-label">Height</span><span class="ps-value">5'4" (163.6 cm)</span></div>
+    <div class="profile-stat"><span class="ps-label">Surgery</span><span class="ps-value">June 29, 2026</span></div>
+    <div class="profile-stat"><span class="ps-label">Days Post-Op</span><span class="ps-value">${pod()} days 💜</span></div>
+    <div class="profile-stat"><span class="ps-label">Starting Weight</span><span class="ps-value">100 kg</span></div>
+    <div class="profile-stat"><span class="ps-label">Goal Weight</span><span class="ps-value">65 kg</span></div>
+    <div class="profile-stat"><span class="ps-label">Gym</span><span class="ps-value">Planet Fitness, Woodruff Rd, Greenville SC</span></div>
+  </div>
+  <div class="card"><div class="card-title">⚙️ Daily Goals</div>
+    ${!viewer?`<div class="input-label">Calorie Goal</div><input class="input-field" type="number" id="gc" value="${data.settings.dailyCalGoal}" style="margin-bottom:8px">
+    <div class="input-label">Protein Goal (g)</div><input class="input-field" type="number" id="gp" value="${data.settings.dailyProteinGoal}" style="margin-bottom:8px">
+    <div class="input-label">Water Goal (glasses)</div><input class="input-field" type="number" id="gw" value="${data.settings.dailyWaterGoal}" style="margin-bottom:12px">
+    <button class="confirm-btn" style="font-size:14px;padding:10px" onclick="saveGoals()">Save Goals ✓</button>`:'<p style="font-size:13px;color:var(--tl)">Viewer mode.</p>'}
+  </div>
+  <div class="card"><div class="card-title">📊 Google Sheets Sync</div>
+    <div class="sheets-setup"><h4>Apps Script Web App URL</h4><p>Paste your deployed Apps Script URL to sync across all devices.</p>
+    <input class="sheets-input" type="text" id="su" value="${data.settings.sheetsUrl||''}" placeholder="https://script.google.com/macros/s/...">
+    ${!viewer?`<button class="sheets-btn" onclick="saveSU()">💾 Save & Test</button>`:''}
+    </div>
+    <button class="cancel-btn" style="margin-top:4px" onclick="manualSync()">🔄 Sync Now</button>
+  </div>
+  <div class="card"><div class="card-title">📥 Export</div>
+    <button class="confirm-btn" style="font-size:14px;padding:10px" onclick="expCSV()">Download as CSV</button>
+  </div>`;
+}
+function saveGoals(){const data=ld();data.settings.dailyCalGoal=parseInt(document.getElementById('gc').value)||600;data.settings.dailyProteinGoal=parseInt(document.getElementById('gp').value)||60;data.settings.dailyWaterGoal=parseInt(document.getElementById('gw').value)||8;sd(data);alert('Saved ✅');}
+function saveSU(){const url=document.getElementById('su').value.trim();const data=ld();data.settings.sheetsUrl=url;sd(data);if(url)testSU(url);else alert('Enter URL first.');}
+async function testSU(url){try{const r=await fetch(url+'?test=1');if(r.ok||r.type==='opaque')alert('✅ Connected!');}catch{alert('❌ Could not connect. Check the URL.');}}
+function expCSV(){const data=ld();let csv='Type,Date,Details\n';data.weightLog.forEach(w=>csv+=`Weight,${w.date},${w.weight}kg\n`);Object.entries(data.foodLog).forEach(([d,fs])=>fs.forEach(f=>csv+=`Food,${d},"${f.meal}: ${f.name} ${f.amount}${f.unit} - ${f.calories}cal"\n`));Object.entries(data.exerciseLog).forEach(([d,es])=>es.forEach(e=>csv+=`Exercise,${d},"${e.name} ${e.duration}min -${e.caloriesBurned}cal"\n`));Object.entries(data.waterLog).forEach(([d,g])=>csv+=`Water,${d},${g.length} glasses\n`);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='tupi-health.csv';a.click();}
+
+// SHEETS SYNC
+async function loadFromSheets(){const data=ld(),url=data.settings.sheetsUrl;if(!url){setSd('off');return;}setSd('syncing');try{const r=await fetch(url+'?action=getAll');if(!r.ok)throw 0;const rm=await r.json();const local=ld();if(rm.weightLog&&rm.weightLog.length)local.weightLog=rm.weightLog;if(rm.foodLog&&Object.keys(rm.foodLog).length)local.foodLog=rm.foodLog;if(rm.waterLog&&Object.keys(rm.waterLog).length)local.waterLog=rm.waterLog;if(rm.exerciseLog&&Object.keys(rm.exerciseLog).length)local.exerciseLog=rm.exerciseLog;if(rm.myFoods&&rm.myFoods.length)local.myFoods=rm.myFoods;sd(local);setSd('ok');renderTab(tab);}catch{setSd('error');}}
+async function syncS(type,payload){const data=ld(),url=data.settings.sheetsUrl;if(!url){setSd('off');return;}setSd('syncing');try{await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type,...payload})});setSd('ok');}catch{setSd('error');}}
+async function manualSync(){const data=ld();if(!data.settings.sheetsUrl){alert('No Sheets URL. Go to More tab.');return;}await loadFromSheets();alert('✅ Synced!');}
+
+document.addEventListener('DOMContentLoaded',()=>{document.getElementById('wd').value=td();});
+</script>
+</body>
+</html>
